@@ -1,0 +1,643 @@
+body:has(.reservation) header {
+  background: #152950;
+  height: 72px;
+  border-bottom: 3px solid #ef8128;
+}
+body:has(.reservation) header .btn {
+  background: white;
+  color: #152950;
+  min-height: 37px;
+}
+.reservation {
+  --rail: #203968;
+  --orange: #f87921;
+  --rule: #d7dfeb;
+  --muted: #53647d;
+  background: #f1f4fa;
+  min-height: 100svh;
+  padding: 88px 4vw 50px;
+  color: #16294c;
+  font:
+    500 16px/1.4 Barlow,
+    sans-serif;
+}
+.bookingShell {
+  max-width: 1120px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.demoNote {
+  font-size: 14px;
+  color: #66512c;
+  background: #fff6df;
+  border: 1px solid #f2dfba;
+  padding: 8px 14px;
+  text-align: center;
+}
+.bookingTitle,
+.bookingTitle ol,
+.bookingTitle li,
+.bookingTitle button,
+.bookingForm h2,
+.bookingActions,
+.bookingActions a,
+.bookingActions button,
+.addPassenger,
+.rosterTitle,
+.stubHeader,
+.stationPair,
+.stubBody p,
+.stubBody dl div,
+.stubTotal,
+.feeNote,
+.reviewHeading,
+.reviewHeading button,
+.reviewLine,
+.material,
+.confirmLine,
+.choice,
+.uploadBox,
+.forward {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bookingTitle {
+  justify-content: space-between;
+  margin: 24px 0;
+}
+.reservation h1 {
+  font: 700 35px/1.12 Barlow;
+  letter-spacing: -1px;
+}
+.bookingTitle ol {
+  gap: 0;
+}
+.bookingTitle li {
+  gap: 0;
+  color: var(--muted);
+}
+.bookingTitle li:not(:first-child):before {
+  content: "";
+  width: clamp(20px, 4vw, 65px);
+  height: 1px;
+  background: #a3b3ca;
+  margin: 0 15px;
+}
+.bookingTitle button {
+  font-size: 15px;
+  font-weight: 700;
+}
+.bookingTitle button:disabled {
+  cursor: default;
+}
+.bookingTitle button span,
+.seatIndex {
+  display: grid;
+  place-items: center;
+  background: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #c0cbdf;
+}
+.bookingTitle [aria-current] span,
+.bookingTitle .complete span {
+  background: var(--rail);
+  color: white;
+  border: 0;
+}
+.bookingTitle [aria-current] span {
+  background: #e8640c;
+  box-shadow: 0 0 0 4px #ffe1c8;
+}
+.bookingTitle [aria-current] {
+  color: #192f58;
+}
+.bookingGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(335px, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.bookingForm,
+.journeyStub,
+.bookingFinish,
+.bookingShell > form {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px #243c6510;
+  overflow: hidden;
+}
+.bookingForm h2,
+.stubHeader {
+  background: var(--rail);
+  color: white;
+  font: 700 19px Barlow;
+  margin: 0;
+  letter-spacing: 0;
+  height: 54px;
+  padding: 0 24px;
+}
+.bookingForm h2 span {
+  margin-left: auto;
+  font: 500 12px var(--mono);
+  color: #d2def4;
+}
+.bookingBody {
+  padding: 20px 26px;
+}
+.bookingField,
+.bookingShell > form label {
+  display: block;
+  color: #243859;
+  font-weight: 700;
+  font-size: 15px;
+}
+.bookingBody > .bookingField + .bookingField {
+  margin-top: 17px;
+}
+.bookingShell
+  :is(input:not([type="checkbox"], [type="file"]), select, textarea) {
+  background: white;
+  border: 1px solid #a9b7cc;
+  color: #0e2341;
+  font: 500 16px Barlow;
+  padding: 11px 13px;
+  min-height: 44px;
+  border-radius: 4px;
+}
+.bookingShell input::placeholder,
+.bookingShell textarea::placeholder {
+  color: #758196;
+}
+.bookingShell :is(input, textarea, select):focus {
+  outline: 2px solid #3c73b8;
+  outline-offset: 1px;
+}
+.bookingShell [role="alert"] {
+  color: #ae2424;
+  display: block;
+  font: 500 14px Barlow;
+  margin: 5px 0;
+}
+.reservation h3,
+.bookingShell > form h3 {
+  font: 700 20px/1.3 Barlow;
+  margin: 0;
+  text-transform: none;
+}
+.rosterTitle,
+.reviewHeading {
+  margin: 22px 0 15px;
+  padding-top: 17px;
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+}
+.rosterTitle span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.passenger {
+  min-width: 0;
+  margin: 0 0 15px;
+}
+.passenger legend {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.passengerGrid {
+  display: grid;
+  grid-template-columns: 34px 1fr 1.28fr;
+  align-items: start;
+  gap: 15px;
+}
+.seatIndex {
+  font: 500 14px var(--mono);
+  border-radius: 4px;
+  border: 0;
+  color: #204c89;
+  background: #eaf1fd;
+  margin-top: 30px;
+}
+.addPassenger,
+.bookingActions > a,
+.bookingActions button:not(.forward),
+.reviewHeading button {
+  font-weight: 700;
+  color: #1a549a;
+}
+.addPassenger {
+  padding: 4px 0;
+}
+.bookingActions {
+  padding: 15px 26px;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  background: #fbfcfe;
+}
+.forward,
+.bookingShell > form button,
+.bookingShell > button {
+  background: var(--orange);
+  color: #171c37;
+  font: 700 17px Barlow;
+  border-radius: 4px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 26px;
+  width: fit-content;
+}
+.forward:hover,
+.bookingShell > form button:hover {
+  background: #ff923e;
+}
+.bookingShell button:disabled {
+  cursor: default;
+}
+.stubArt {
+  position: relative;
+  background: linear-gradient(#b8d8fb, #f1f3ed 74%, #fbc986);
+  height: 113px;
+  overflow: hidden;
+  border-bottom: 5px solid #22385b;
+}
+.stubArt span {
+  position: absolute;
+  left: 6%;
+  top: 13%;
+  font: 800 24px var(--d);
+  transform: skew(-8deg);
+}
+.stubArt:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #8ba9c8;
+  clip-path: polygon(
+    0 77%,
+    37% 54%,
+    46% 62%,
+    58% 39%,
+    67% 48%,
+    88% 25%,
+    100% 44%,
+    100% 100%,
+    0 100%
+  );
+}
+.stubArt:after {
+  content: "";
+  position: absolute;
+  right: 8%;
+  top: 12%;
+  height: 34px;
+  width: 34px;
+  border-radius: 50%;
+  background: #fff5bf;
+  box-shadow: 0 0 18px #ffcd6f;
+}
+.stubArt .nightExpress {
+  position: absolute;
+  z-index: 1;
+  right: -22%;
+  bottom: -5px;
+  height: 81px;
+  width: auto;
+  max-width: none;
+  animation: none;
+  transform: none;
+}
+.stubBody {
+  padding: 20px 22px;
+}
+.stationPair {
+  font-weight: 700;
+  font-size: 21px;
+  justify-content: space-between;
+}
+.stationPair span {
+  flex: 1;
+  border-top: 1px dashed #677ca0;
+  position: relative;
+}
+.stationPair svg {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #214985;
+  background: white;
+  box-shadow: 0 0 0 5px white;
+}
+.stubBody p {
+  margin: 12px 0 17px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.stubBody dl {
+  border-top: 1px solid var(--rule);
+  padding-top: 6px;
+  font-size: 15px;
+}
+.stubBody dl div,
+.stubTotal,
+.reviewLine {
+  justify-content: space-between;
+}
+.stubBody dl div {
+  margin-top: 11px;
+}
+.stubBody dt {
+  color: var(--muted);
+}
+.stubBody dd {
+  font-weight: 700;
+  text-align: right;
+}
+.stubTotal {
+  background: #eff5ff;
+  padding: 15px 22px;
+  border-top: 1px dashed #8599b9;
+  font-size: 18px;
+  font-weight: 700;
+}
+.stubTotal strong {
+  color: #0e674c;
+  font-size: 24px;
+}
+.feeNote {
+  align-items: flex-start;
+  padding: 16px 22px 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.feeNote svg,
+.material svg {
+  flex: none;
+  margin-top: 2px;
+}
+.choice {
+  margin: 15px 0 20px;
+  gap: 0;
+}
+.choice button {
+  padding: 11px;
+  border: 1px solid #b1c1db;
+  font-size: 15px;
+  font-weight: 700;
+  flex: 1;
+  align-self: stretch;
+}
+.choice button[aria-pressed="true"] {
+  background: #e9f2ff;
+  color: #174785;
+  border-color: #265da3;
+  box-shadow: inset 0 -3px #285994;
+}
+.caseNote {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 6px 0 15px;
+}
+.uploadBox {
+  position: relative;
+  cursor: pointer;
+  border: 1px dashed #7187ab;
+  background: #f4f8ff;
+  padding: 18px;
+  margin-top: 7px;
+  gap: 13px;
+  border-radius: 4px;
+}
+.uploadBox:focus-within {
+  outline: 2px solid #3c73b8;
+}
+.uploadBox input {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+}
+.uploadBox span {
+  font: 500 14px/1.6 Barlow;
+  color: #4c607d;
+  min-width: 0;
+}
+.uploadBox strong,
+.uploadBox b {
+  color: #184988;
+  font-size: 16px;
+}
+.uploadBox b {
+  margin-left: auto;
+}
+.reviewHeading:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border: 0;
+}
+.reviewLine {
+  margin: 10px 0;
+  color: #53647d;
+  flex-wrap: wrap;
+}
+.reviewLine span {
+  color: var(--rail);
+  font-weight: 700;
+}
+.reviewHeading button {
+  white-space: nowrap;
+}
+.confirmLine {
+  margin-top: 17px;
+  align-items: flex-start;
+}
+.confirmLine input {
+  min-width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: #204680;
+}
+.bookingFinish,
+.bookingShell > form {
+  padding: 32px;
+  margin: 36px auto;
+  max-width: 560px;
+}
+.bookingFinish strong {
+  display: block;
+  font: 500 18px var(--mono);
+  margin-top: 16px;
+  color: #155b55;
+}
+.bookingShell > form label,
+.bookingShell > form button,
+.bookingShell > button,
+.bookingFinish h1 {
+  margin-top: 18px;
+}
+@media (max-width: 980px) {
+  .bookingTitle {
+    flex-direction: column;
+    gap: 22px;
+    align-items: flex-start;
+  }
+  .bookingGrid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .journeyStub {
+    max-width: 100%;
+  }
+  .stubArt {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  body:has(.reservation) header {
+    padding: 0 4%;
+    gap: 12px;
+    height: 63px;
+  }
+  body:has(.reservation) header .btn {
+    padding: 0 10px;
+  }
+  body:has(.reservation) .audio {
+    display: none;
+  }
+  .reservation {
+    padding: 75px 3.5vw 32px;
+    font-size: 15px;
+  }
+  .demoNote {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .bookingTitle {
+    margin: 16px 0;
+    gap: 16px;
+  }
+  .reservation h1 {
+    font-size: 28px;
+  }
+  .bookingTitle ol {
+    width: 100%;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .bookingTitle li:not(:first-child):before {
+    display: none;
+  }
+  .bookingTitle li {
+    width: 33.333%;
+    justify-content: center;
+  }
+  .bookingTitle li button {
+    font-size: 13px;
+    gap: 7px;
+    flex-direction: column;
+  }
+  .bookingTitle button span {
+    width: 31px;
+    height: 31px;
+  }
+  .bookingTitle ol {
+    position: relative;
+    isolation: isolate;
+  }
+  .bookingTitle ol:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 15%;
+    right: 15%;
+    top: 15px;
+    border-top: 1px solid #9bb1ce;
+  }
+  .bookingForm h2,
+  .stubHeader {
+    padding: 0 16px;
+    font-size: 17px;
+    height: 46px;
+  }
+  .bookingBody,
+  .bookingActions {
+    padding: 16px;
+  }
+  .passengerGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .passenger {
+    border-top: 1px dashed #c2cee2;
+    padding-top: 12px;
+  }
+  .passenger legend {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    font-weight: 700;
+    padding-right: 10px;
+    color: #184988;
+  }
+  .seatIndex {
+    display: none;
+  }
+  .passengerGrid input::placeholder {
+    color: #8490a4;
+  }
+  .uploadBox {
+    padding: 12px;
+    gap: 9px;
+  }
+  .uploadBox b {
+    font-size: 14px;
+  }
+  .uploadBox svg {
+    flex: none;
+    width: 22px;
+  }
+  .choice button {
+    padding: 9px;
+    font-size: 14px;
+  }
+  .reviewLine {
+    gap: 2px;
+    flex-direction: column;
+    align-items: start;
+  }
+  .reviewHeading button {
+    font-size: 14px;
+  }
+  .stubArt {
+    display: block;
+  }
+}
+
+.ownDefinition {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  min-width: 0;
+}
+.ownDefinition legend {
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.ownDefinition input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .ownDefinition {
+    grid-template-columns: 1fr;
+  }
+}

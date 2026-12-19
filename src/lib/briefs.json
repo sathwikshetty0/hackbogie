@@ -1,0 +1,162 @@
+[
+  {
+    "id": "R1",
+    "title": "The coach at 6 AM",
+    "background": "Cleanliness",
+    "scenario": "At 6 AM the coach looks very different from the one that left the station last night. The floor is sticky, the aisle is wet, newspapers and wrappers lie under the seats and the walls carry stains. Housekeeping came through once around midnight. Passengers say it is the staff's job. The staff say passengers do not care. Nobody is wrong, and the coach stays dirty.",
+    "question": "How might we make cleanliness visible, and shared between passengers and staff?\nHow might we know when a coach needs cleaning and send help straight there?\nHow might we make the cleanest coach something passengers are proud of?",
+    "validation": "How a small staff covers many coaches. What passengers can do in the moment. How to measure \"clean\" fairly.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "R2",
+    "title": "The blocked toilet",
+    "background": "Bio-toilets",
+    "scenario": "A newer coach has bio-toilets. By midnight one is blocked. Sanitary pads, wet wipes, diapers and bottles have gone in, and nobody can fix it while the train is moving. Passengers queue at the far end of the coach, some wait for the next halt, and the next group inherits the problem. A passenger who needs to dispose of a pad has no obvious place to put it.",
+    "question": "How might we give passengers an easy, discreet way to dispose of items that do not belong in the toilet?\nHow might we spot a blocked toilet early and warn passengers and staff?\nHow might we make \"what not to flush\" something people notice and follow?",
+    "validation": "What harms a bio-toilet tank. Who can act while the train is running. Privacy and dignity for every passenger.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "R3",
+    "title": "The seat that isn't yours",
+    "background": "Unreserved passengers in reserved coaches",
+    "scenario": "Arjun reserved a berth for the night journey. At the first station a crowd without reserved tickets enters his coach and fills the aisle and part of his berth. When he asks them to move, it turns into an argument. The ticket examiner is alone and outnumbered, and when he steps in, the crowd complains about him instead. Everyone loses sleep, and nobody feels the rules were followed.",
+    "question": "How might we help a ticket examiner enforce the rules safely, without confrontation?\nHow might we help passengers without reserved tickets travel with dignity, so they do not need to enter reserved coaches?\nHow might we let a reserved passenger report an intrusion quickly, with proof and without a fight?",
+    "validation": "The safety of the examiner. Fairness to genuine travellers who could not get a seat. Very limited staff on board.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "R4",
+    "title": "The dead socket",
+    "background": "Broken amenities",
+    "scenario": "Priya boards a night train. Her charging point is dead, the fan wobbles and the tap is dry. The ticket examiner tells her to complain on an app, which means ten minutes of typing in a moving coach. She never hears whether it was fixed, and the next passenger on that seat faces the same problems.",
+    "question": "How might we make reporting a fault from the seat take seconds?\nHow might we let staff see faults while the train is still running, and fix them?\nHow might we tell passengers their complaint was heard and acted on?",
+    "validation": "Which faults staff can fix on board. Photos as proof. Avoiding duplicate complaints for the same fault.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "R5",
+    "title": "The meal on the platform",
+    "background": "Food",
+    "scenario": "At a halt, Suresh buys a meal from a vendor. The price changes when he asks twice, there is no bill, and he cannot tell how fresh the food is. He eats anyway, because he is hungry and the train leaves in a few minutes. He has no way to compare options, and no way to complain afterwards.",
+    "question": "How might we help passengers trust what they eat on a train?\nHow might we make fair prices and hygiene visible before a purchase?\nHow might we give passengers a simple way to rate or report food?",
+    "validation": "The vendor's side too: they also want fair rules. How a passenger checks a price in seconds. Licensing and hygiene standards.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "R6",
+    "title": "The silent stop",
+    "background": "Delays",
+    "scenario": "Anita's train has been standing in the middle of nowhere for forty minutes. There has been no announcement. Her cab at the destination keeps waiting, her mother keeps calling, and the train app still says \"on time\". Around her, passengers guess, argue and worry.",
+    "question": "How might we give passengers honest, simple updates about a delay and its reason?\nHow might we help the people waiting at the other end adjust their plans?\nHow might we help passengers use a delay well, for food, rest or onward travel?",
+    "validation": "Where honest data can come from. What to say when the reason is unknown. Elderly and first-time travellers.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "R7",
+    "title": "Two minutes at 3 AM",
+    "background": "Food from platform vendors",
+    "scenario": "Rahul is hungry. The train stops for two minutes at a small station. The platform has an open tea stall and a few shops, but stepping off in the dark risks missing the train, and no food delivery app serves this station. The vendors want to sell and the passengers want to buy, but nothing connects them in the time they have.",
+    "question": "How might we let passengers buy from platform shops without leaving their seat?\nHow might we help small vendors serve a train that stops for only a minute or two?\nHow might we make this safe, fair and trusted for both passengers and vendors?",
+    "validation": "The exact stop time and how food reaches the coach. Payments at small stations. Food-licence rules. What existing food-on-train services already cover.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "R8",
+    "title": "The signal runs out",
+    "background": "Network coverage along the route",
+    "scenario": "Karthik has a video call to finish and a payment to make. His phone shows full signal at the station, but half an hour later the network disappears and stays gone for most of an hour. A friend on another SIM still has a weak signal. Nobody on the train knows where the dead stretches are, so everyone finds out the hard way, in the middle of a call.",
+    "question": "How might we show passengers where network coverage will be good, weak or missing along their route?\nHow might we warn them in time to finish important work before the signal ends?\nHow might we make this useful across different mobile operators, and even with no network at all?",
+    "validation": "Where the coverage data comes from, such as readings passengers take during journeys. Predicting the time to the next weak stretch from the train's position. Offline use.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "S1",
+    "title": "The morning after",
+    "background": "Organic waste",
+    "scenario": "Ramesh's family boards with oranges, peanuts and boiled eggs. By midnight the aisle is covered with peels and shells. Housekeeping passes once, and the train is full. By morning the smell has reached every coach. Passengers shrug: it is organic, it will rot anyway.",
+    "question": "How might we make passengers want to keep peels and shells off the floor?\nHow might we help staff clean a full coach faster?\nHow might we turn this kind of waste into something useful?",
+    "validation": "Why people drop waste where they sit. How bins are placed and emptied. What happens to the waste after the journey.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "S2",
+    "title": "The tea-cup trail",
+    "background": "Plastic cups and wrappers",
+    "scenario": "Meera finishes her tea and a packet of biscuits. The nearest bin is two coaches away and overflowing, so the cup goes under the seat and the wrapper out of the window. Multiply that by hundreds of passengers, and the cups, wrappers and bottles end up along the track and in the stations.",
+    "question": "How might we make using a bin easier than dropping waste?\nHow might we reduce single-use plastic at the source?\nHow might we reward passengers who return their waste?",
+    "validation": "Bin placement and capacity. Vendor packaging. What motivates people when nobody is watching.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "S3",
+    "title": "The trail of bottles",
+    "background": "Plastic-free trails",
+    "scenario": "On a popular trail, bottles, wrappers and chip packets lie between the rocks and in the bushes. Visitors carry water and snacks in, and the nearest bin is a long walk back. The shop at the entrance sells bottled water and packets, but takes nothing back. Local volunteers clean up at the weekend, and by the next weekend it looks the same.",
+    "question": "How might we help visitors carry in less plastic, and carry out what they bring?\nHow might we make refilling or returning a bottle easier than buying a new one?\nHow might we help shops and local groups run this without heavy cost?",
+    "validation": "What visitors need on a hot trail. Deposits or refill points. Who looks after the system. Measuring how much waste is avoided.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "G1",
+    "title": "Stories in the stone",
+    "background": "A guide to the geology of the valley",
+    "scenario": "A family visits Jog Falls and the Sharavathi valley. They see rocks, cliffs and water, and they take photos, but nobody explains why the gorge looks the way it does or how old the rocks are. There is little to read on site, and the phone has no signal at the viewpoint. They leave impressed, but knowing very little.",
+    "question": "How might we help visitors understand the story of the place as they walk through it?\nHow might we make the guide work with no network?\nHow might we make it enjoyable for children and adults, in more than one language?",
+    "validation": "Accurate content. The role of local guides. Low-cost ways to put information on site.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "G2",
+    "title": "Visits that last",
+    "background": "Visitor flow through the seasons",
+    "scenario": "In the monsoon the falls draw crowds, and the viewpoints are packed and slippery. In March the falls are a trickle, visitors feel disappointed, and local businesses go quiet. The same place feels crowded in one season and empty in another, and both hurt the visit and the environment.",
+    "question": "How might we help visitors choose the right time and the right way to visit?\nHow might we spread footfall through the year?\nHow might we give visitors a good experience even when the headline attraction is dry?",
+    "validation": "Live conditions. Other attractions nearby. Protecting the environment from heavy footfall.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "G3",
+    "title": "Local benefit",
+    "background": "The village economy",
+    "scenario": "Tourists come to the valley by bus and by train, spend a few hours and leave. A local guide, a homestay owner and a village producer all live within a few kilometres, but the visitors never meet them. The money flows to a few large operators, and the village sees little of it.",
+    "question": "How might we help local guides, homestays and producers reach geotourism visitors?\nHow might we make it easy and trustworthy for visitors to book them?\nHow might we make sure the benefit stays in the village?",
+    "validation": "Payments and trust. Language. Limited internet in villages.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "G4",
+    "title": "What is it like today?",
+    "background": "Live conditions for any attraction",
+    "scenario": "Ravi plans a day trip with a waterfall, a viewpoint and a trail. When he arrives, the falls are a trickle, the viewpoint is lost in cloud, and the trail is closed after rain. Nothing he found online had told him. Two hours of driving later, the day is gone, and he is not sure he will come back.",
+    "question": "How might we show visitors the live condition of any attraction before they set out?\nHow might we collect this information cheaply, from people who are on the ground?\nHow might we suggest a good alternative when the main attraction is not at its best?",
+    "validation": "Who updates the information, and how fast. Trusting reports from other visitors. Places with no network.",
+    "stakeholders": "",
+    "download": ""
+  },
+  {
+    "id": "G5",
+    "title": "The geo-passport",
+    "background": "Turning geological sites into a trail",
+    "scenario": "Nisha's family stops at four viewpoints in a day and takes a photo at each. They do not know what the rock at the second stop says about the region's past, or why the landscape changes at the third. They tick off sights like a checklist and remember little, and by the third stop her son is asking to go home.",
+    "question": "How might we turn a set of geological sites into a trail that visitors want to complete?\nHow might we reward curiosity with stamps, challenges or collections that teach something?\nHow might we make it work for visitors who arrive by train, with no network, and for all ages?",
+    "validation": "Accurate content. Checking that a visitor really reached a site. A low-cost passport, physical or digital. Links with local guides and businesses.",
+    "stakeholders": "",
+    "download": ""
+  }
+]
