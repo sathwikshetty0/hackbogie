@@ -1,10 +1,11 @@
 ﻿import type { Group } from "three";
 import { peopleRig } from "./peopleRig";
 
-export function platformCrowd(platform: Group) {
+export function platformCrowd(platform: Group, low: boolean) {
   const { shape, pivot, sphere, soft, tube, rig, motions, finish } = peopleRig(
     platform,
     45,
+    low,
   );
   const ink = 0x182134,
     hair = 0x211823,

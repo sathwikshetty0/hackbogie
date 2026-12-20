@@ -15,6 +15,17 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 const World = dynamic(() => import("@/components/World"), { ssr: false });
 const useScene = create(() => ({ progress: 0 }));
+const readProgress = () => useScene.getState().progress;
+
+// Only refresh the React tree for changes to overlays or lighting.
+// The camera reads the unrounded scroll position on its own render clock.
+function backdropProgress({ progress: p }: { progress: number }) {
+  if (p < 0.085 || (p >= 0.465 && p <= 0.64) || p === 1) return p;
+  if (p < 0.1) return 0.085;
+  if (p <= 0.38) return 0.1;
+  if (p < 0.465) return 0.4;
+  return p < 0.65 ? 0.645 : 0.65;
+}
 class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
   state = { broken: false };
   static getDerivedStateFromError() {
@@ -86,7 +97,7 @@ function Backdrop({
   fail: () => void;
   ready: () => void;
 }) {
-  const p = useScene((s) => s.progress);
+  const p = useScene(web ? backdropProgress : (state) => state.progress);
   return (
     <>
       <div className="back" data-workshop={p > 0.465 && p < 0.516}>
@@ -133,7 +144,12 @@ function Backdrop({
         {web && (
           <div className="world liveEngine">
             <Boundary fail={fail}>
-              <World focus={focus} progress={p} fail={fail} />
+              <World
+                readProgress={readProgress}
+                focus={focus}
+                progress={p}
+                fail={fail}
+              />
             </Boundary>
           </div>
         )}

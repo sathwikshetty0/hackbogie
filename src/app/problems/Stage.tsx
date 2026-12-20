@@ -211,7 +211,7 @@ export default function Stage({ id }: { id: string }) {
             shadows
             orthographic
             camera={{ position: [4, 5.5, 9], zoom: 48, near: 0.1, far: 60 }}
-            dpr={[1, 1.65]}
+            dpr={[1, 2]}
             fallback={fallback}
           >
             <Display

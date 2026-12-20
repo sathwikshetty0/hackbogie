@@ -1,10 +1,16 @@
-﻿import { webkit, devices } from "playwright";
+﻿import { webkit, chromium, devices } from "playwright";
 import assert from "node:assert/strict";
 import sharp from "sharp";
-const browser = await webkit.launch();
+const android = process.env.ANDROID === "1";
+const browser = android
+  ? await chromium.launch({
+      channel: "chrome",
+      args: ["--enable-unsafe-swiftshader"],
+    })
+  : await webkit.launch();
 try {
   const p = await browser.newPage({
-    ...devices["iPhone 13"],
+    ...devices[android ? "Pixel 5" : "iPhone 13"],
     reducedMotion: "no-preference",
   });
   const errors = [];
@@ -34,6 +40,9 @@ try {
     platform: 0.15,
     boarding: 0.234,
     aisle: 0.426,
+    team: 0.489,
+    sunrise: 4 / 7,
+    bridge: 5 / 7,
     return: 0.182,
   })) {
     const draws = await p.evaluate((f) => {
@@ -42,9 +51,18 @@ try {
     }, f);
     await p.waitForFunction((n) => window.framesDrawn > n + 120, draws);
     await p.waitForTimeout(600);
+    const [resolution, overflow] = await p.evaluate(() => {
+      const canvas = document.querySelector("canvas");
+      return [
+        canvas.width / canvas.clientWidth,
+        document.body.scrollWidth - innerWidth,
+      ];
+    });
+    assert.ok(resolution >= 1.5, "High-density mobile canvas");
+    assert.ok(overflow <= 1, "Viewport should not scroll horizontally");
     await sharp(await p.screenshot())
       .resize(295)
-      .toFile("screenshots/ios-" + name + ".jpg");
+      .toFile("screenshots/" + (android ? "android-" : "ios-") + name + ".jpg");
     console.log(name, await p.evaluate(() => [scrollY, window.framesDrawn]));
   }
   const loss = await p.evaluate(() => {

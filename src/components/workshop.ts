@@ -2,9 +2,9 @@ import * as T from "three";
 import { peopleRig } from "./peopleRig";
 
 // Coordinates are local to each bay. Builders face the centre from opposite berths.
-export function workshop(train: T.Group, pitch: number) {
+export function workshop(train: T.Group, pitch: number, low: boolean) {
   const { shape, pivot, sphere, cube, soft, tube, motions, rig, finish } =
-    peopleRig(train, 10);
+    peopleRig(train, 10, low);
   const ink = 0x141c30,
     hair = 0x221822,
     white = 0xe2eaf2,

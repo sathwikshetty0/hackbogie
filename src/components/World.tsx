@@ -19,9 +19,9 @@ function build(low: boolean) {
     train = new T.Group();
   root.add(land, platform, train);
   const box = new T.BoxGeometry(),
-    round = new RoundedBoxGeometry(1, 1, 1, 2, 0.08),
+    round = new RoundedBoxGeometry(1, 1, 1, low ? 1 : 2, 0.08),
     cyl = new T.CylinderGeometry(0.5, 0.5, 1, 16),
-    hill = new T.SphereGeometry(0.5, 14, 10);
+    hill = new T.SphereGeometry(0.5, low ? 8 : 14, low ? 6 : 10);
   const batches = new Map<
     T.Group,
     Map<T.BufferGeometry, Array<[T.Matrix4, number]>>
@@ -94,7 +94,7 @@ function build(low: boolean) {
         );
         wheel.rotation.x = Math.PI / 2;
         wheel.position.set(x + a, 0.633, z);
-        train.add(wheel);
+        group.add(wheel);
         wheels.push(wheel);
         const lug = new T.Mesh(
           new T.BoxGeometry(0.06, 0.25, 0.09),
@@ -124,7 +124,7 @@ function build(low: boolean) {
     enamel = 0xabc7cb,
     navy = 0x102a47;
   const pad = new RoundedBoxGeometry(1, 1, 1, low ? 1 : 2, 0.126);
-  const trim = new RoundedBoxGeometry(1, 1, 1, 1, 0.038);
+  const trim = low ? box : new RoundedBoxGeometry(1, 1, 1, 1, 0.038);
   const ring = new T.TorusGeometry(0.48, 0.022, 5, low ? 16 : 28);
   const tags = document.createElement("canvas");
   tags.width = 1024;
@@ -816,7 +816,7 @@ function build(low: boolean) {
     parent.add(light);
   }
   function locomotive() {
-    electricCab(train, low, part, plate, box, trim, cyl);
+    electricCab(exterior, low, part, plate, box, trim, cyl);
     // Drawbar and brake connections across the gap to S2.
     part(0x34383c, 33.54, 1.118, 0, 1.55, 0.273, 0.347, trim);
     for (const sign of [-1, 1]) {
@@ -1006,8 +1006,8 @@ function build(low: boolean) {
       );
       lamp.position.set(i, 5.73, 4);
       platform.add(lamp);
-      if (i >= -16 && i <= 8) {
-        const pool = new T.PointLight(0xffbe75, low ? 14 : 24, 8);
+      if (!low && i >= -16 && i <= 8) {
+        const pool = new T.PointLight(0xffbe75, 24, 8);
         pool.position.set(i, 5, 4);
         platform.add(pool);
       }
@@ -1119,7 +1119,7 @@ function build(low: boolean) {
         if (r > 0.6) halo(i, -4 - r * 6, z * (18 + r * 9), 0.8 + r, land);
       }
     }
-    for (let n = 0; n < 28; n++) {
+    for (let n = 0; n < 28; n += low ? 3 : 1) {
       const fog = new T.Sprite(
         new T.SpriteMaterial({
           map: tex,
@@ -1138,13 +1138,17 @@ function build(low: boolean) {
       mist.add(fog);
     }
   }
+  // Keep the engine and adjoining coaches out of the cabin draw batches.
+  const exterior = new T.Group();
+  train.add(exterior);
   sleeper(0, 1);
+  group = exterior;
   sleeper(22, 2);
   if (!low) sleeper(-22, 3);
   locomotive();
   station();
   scenery();
-  const size = low ? 64 : 256;
+  const size = low ? 128 : 256;
   const pixels = new Uint8Array(size * size * 4);
   for (let i = 0; i < size * size; i++) {
     const uv = (i % size) / size,
@@ -1213,9 +1217,10 @@ function build(low: boolean) {
       moon.material.opacity = arrival;
       stars.position.setX(x);
       stars.visible = progress < 0.2;
+      exterior.visible = !low || progress <= 0.332 || progress >= 0.642;
     },
-    updateTeam: workshop(train, pitch),
-    updateCrowd: platformCrowd(platform),
+    updateTeam: workshop(train, pitch, low),
+    updateCrowd: platformCrowd(platform, low),
     root,
     land,
     platform,
@@ -1283,10 +1288,12 @@ function sample(t: number) {
 }
 function Ride({
   progress,
+  readProgress,
   focus,
   low,
 }: {
   progress: number;
+  readProgress: () => number;
   focus: number;
   low: boolean;
 }) {
@@ -1316,30 +1323,56 @@ function Ride({
     addEventListener("pointermove", look);
     return () => removeEventListener("pointermove", look);
   }, []);
+  const frustum = useMemo(() => new T.Frustum(), []);
+  const projection = useMemo(() => new T.Matrix4(), []);
+  const key = useRef<T.PointLight>(null);
+  const fill = useRef<T.PointLight>(null);
+  const position = useRef(readProgress());
   const pan = useRef(new T.Vector2());
   useFrame(({ camera, clock, size }, dt) => {
-    const v = sample(progress);
-    if (Math.abs(v[1]) < 35) scene.updateTeam(clock.elapsedTime);
-    if (progress < 0.5 || progress > 0.934)
-      scene.updateCrowd(clock.elapsedTime);
-    const arrival = 1 - T.MathUtils.smoothstep(progress, 0, 0.082);
+    const target = readProgress();
+    position.current =
+      !low || target === 1 || Math.abs(target - position.current) < 0.00003
+        ? target
+        : T.MathUtils.damp(position.current, target, 17, Math.min(dt, 0.08));
+    const ride = position.current;
+    const v = sample(ride);
+    const arrival = 1 - T.MathUtils.smoothstep(ride, 0, 0.082);
     const portrait = size.width < size.height;
     if (portrait) {
       v[4] += arrival * 4.13;
-      v[5] -= arrival * 1.7;
+      v[5] -= arrival * 1.78;
       v[1] += arrival * 2.12;
       v[7] += arrival * 5;
+      // Frame the platform above the coach selector, then look across the aisle.
+      const station =
+        T.MathUtils.smoothstep(ride, 0.093, 0.136) *
+        (1 - T.MathUtils.smoothstep(ride, 0.18, 0.245));
+      v[3] += station * 1.35;
+      v[5] -= station * 1.52;
+      const aisle =
+        T.MathUtils.smoothstep(ride, 0.36, 0.42) *
+        (1 - T.MathUtils.smoothstep(ride, 0.435, 0.471));
+      v[6] -= aisle * 0.58;
+      v[7] += aisle * 8;
+      const crossing =
+        T.MathUtils.smoothstep(ride, 0.67, 0.711) *
+        (1 - T.MathUtils.smoothstep(ride, 0.757, 0.805));
+      v[4] += crossing * 6;
+      v[3] += crossing * 5;
+      v[5] -= crossing * 2.2;
+      v[8] *= 0.52;
     }
     const dawn =
-      T.MathUtils.smoothstep(progress, 0.49, 0.555) *
-      (1 - T.MathUtils.smoothstep(progress, 0.617, 0.71));
-    scene.updateSky(progress, dawn, portrait, arrival, v[1]);
+      T.MathUtils.smoothstep(ride, 0.49, 0.555) *
+      (1 - T.MathUtils.smoothstep(ride, 0.617, 0.71));
+    scene.updateSky(ride, dawn, portrait, arrival, v[1]);
     const moving =
       arrival * 0.64 +
-      T.MathUtils.smoothstep(progress, 0.36, 0.46) *
-        (1 - T.MathUtils.smoothstep(progress, 0.87, 0.95));
+      T.MathUtils.smoothstep(ride, 0.36, 0.46) *
+        (1 - T.MathUtils.smoothstep(ride, 0.87, 0.95));
     drift.current.d += moving * Math.min(dt, 0.06) * 9;
-    const travel = drift.current.d + progress * 114;
+    const travel = drift.current.d + ride * 114;
     scene.bridge.position.setX(-(travel % 36));
     scene.land.position.setX(-travel % 21);
     scene.mist.position.setY(-100 * (1 - daylight));
@@ -1351,20 +1384,20 @@ function Ride({
       0.11 + 0.89 * daylight,
     );
     scene.view.material.map?.offset.set(
-      -0.25 + progress * 0.5 + drift.current.d * 0.0005,
+      -0.25 + ride * 0.5 + drift.current.d * 0.0005,
       0,
     );
     scene.wheels.forEach((w) => w.rotation.set(Math.PI / 2, -travel / 0.49, 0));
     scene.train.position.setY(0.008 * moving * Math.sin(clock.elapsedTime * 6));
     scene.platform.position.setX(
-      -130 * T.MathUtils.smoothstep(progress, 0.36, 0.49) +
-        260 * T.MathUtils.smoothstep(progress, 0.86, 0.89) -
-        130 * T.MathUtils.smoothstep(progress, 0.937, 1),
+      -130 * T.MathUtils.smoothstep(ride, 0.36, 0.49) +
+        260 * T.MathUtils.smoothstep(ride, 0.86, 0.89) -
+        130 * T.MathUtils.smoothstep(ride, 0.937, 1),
     );
-    scene.platform.position.setY(progress < 0.5 || progress > 0.934 ? 0 : -180);
-    if (progress < 0.113)
+    scene.platform.position.setY(ride < 0.5 || ride > 0.934 ? 0 : -180);
+    if (ride < 0.113)
       scene.platform.position.setX(
-        -130 * (1 - T.MathUtils.smoothstep(progress, 0.069, 0.113)),
+        -130 * (1 - T.MathUtils.smoothstep(ride, 0.069, 0.113)),
       );
     pan.current.x = T.MathUtils.damp(pan.current.x, drift.current.x, 4, dt);
     pan.current.y = T.MathUtils.damp(pan.current.y, drift.current.y, 4, dt);
@@ -1376,8 +1409,8 @@ function Ride({
     if (size.width < size.height)
       camera.position.z +=
         0.54 *
-        T.MathUtils.smoothstep(progress, 0.457, 0.473) *
-        (1 - T.MathUtils.smoothstep(progress, 0.505, 0.525));
+        T.MathUtils.smoothstep(ride, 0.457, 0.473) *
+        (1 - T.MathUtils.smoothstep(ride, 0.505, 0.525));
     camera.lookAt(v[4], v[5], v[6]);
     camera.rotateY(-pan.current.x * (0.29 - 0.22 * arrival));
     camera.rotateX(-pan.current.y * (0.21 - 0.15 * arrival));
@@ -1387,6 +1420,42 @@ function Ride({
     camera.zoom = T.MathUtils.damp(camera.zoom, focus === -1 ? 1 : 1.55, 8, dt);
     if (focus >= 0) camera.rotateY((2.5 - focus) * 0.095 * (camera.zoom - 1));
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    if (low)
+      frustum.setFromProjectionMatrix(
+        projection.multiplyMatrices(
+          camera.projectionMatrix,
+          camera.matrixWorldInverse,
+        ),
+      );
+    scene.updateTeam(
+      clock.elapsedTime,
+      low ? frustum : undefined,
+      Math.abs(v[1]) < 35,
+    );
+    scene.updateCrowd(
+      clock.elapsedTime,
+      low ? frustum : undefined,
+      Math.abs(scene.platform.position.x - v[1]) < 60 &&
+        scene.platform.position.y === 0,
+    );
+    // Keep the same shader program throughout the mobile ride.
+    if (key.current && fill.current) {
+      const cab = T.MathUtils.smoothstep(v[1], 34, 51);
+      const outdoor = T.MathUtils.smoothstep(v[3], 1.6, 5);
+      key.current.position.set(
+        T.MathUtils.lerp(v[1] + 1, 58, cab),
+        3.42 + outdoor * 0.9,
+        0.5 + outdoor * 3.1,
+      );
+      key.current.intensity = 5 + outdoor * 9 + cab * 4;
+      fill.current.position.set(
+        T.MathUtils.lerp(v[1] - 3, 49, cab),
+        3.4 + outdoor * 2,
+        0.6 + outdoor * 4,
+      );
+      fill.current.intensity = 5 + cab * 42;
+    }
   });
   const sky = new T.Color("#081831")
     .lerp(new T.Color("#ffc58a"), daylight)
@@ -1404,61 +1473,70 @@ function Ride({
         position={[5, 8, 3]}
         intensity={1.2 + daylight * 1.65}
       />
-      {[-8, -3, 2, 7].map((x) => (
-        <pointLight
-          key={x}
-          position={[x, 3.361, 0.598]}
-          color="#ffdcac"
-          intensity={4.9}
-          distance={5}
-        />
-      ))}
-      {progress > 0.38 && progress < 0.61 && (
-        <pointLight
-          position={[-1.956, 2.4, -0.56]}
-          color="#8feaff"
-          intensity={0.36}
-          distance={1.63}
-        />
-      )}
-      {progress < 0.1 && (
+      {low ? (
         <>
-          <pointLight
-            color="#ffac52"
-            position={[56.96, 1.91, -0.12]}
-            distance={3.7}
-            intensity={0.58}
-          />
-          <pointLight
-            color="#94b1db"
-            position={[56, 0.79, 3.1]}
-            distance={6}
-            intensity={5.4}
-          />
-          <pointLight
-            color="#ffca94"
-            position={[58, 4.8, 4.1]}
-            distance={13}
-            intensity={18}
-          />
-          <pointLight
-            color="#84adff"
-            position={[49, 6, 5]}
-            intensity={47}
-            distance={17}
-          />
+          <pointLight ref={key} color="#ffdcac" distance={13} />
+          <pointLight ref={fill} color="#abcfff" distance={17} />
+        </>
+      ) : (
+        <>
+          {[-8, -3, 2, 7].map((x) => (
+            <pointLight
+              key={x}
+              position={[x, 3.361, 0.598]}
+              color="#ffdcac"
+              intensity={4.9}
+              distance={5}
+            />
+          ))}
+          {progress > 0.38 && progress < 0.61 && (
+            <pointLight
+              position={[-1.956, 2.4, -0.56]}
+              color="#8feaff"
+              intensity={0.36}
+              distance={1.63}
+            />
+          )}
+          {progress < 0.1 && (
+            <>
+              <pointLight
+                color="#ffac52"
+                position={[56.96, 1.91, -0.12]}
+                distance={3.7}
+                intensity={0.58}
+              />
+              <pointLight
+                color="#94b1db"
+                position={[56, 0.79, 3.1]}
+                distance={6}
+                intensity={5.4}
+              />
+              <pointLight
+                color="#ffca94"
+                position={[58, 4.8, 4.1]}
+                distance={13}
+                intensity={18}
+              />
+              <pointLight
+                color="#84adff"
+                position={[49, 6, 5]}
+                intensity={47}
+                distance={17}
+              />
+            </>
+          )}
+          {progress > 0.49 && progress < 0.65 && (
+            <pointLight
+              position={[1.85, 2.8, 1.35]}
+              color="#ff993f"
+              intensity={2.1}
+              distance={4.1}
+            />
+          )}
         </>
       )}
-      {progress > 0.49 && progress < 0.65 && (
-        <pointLight
-          position={[1.85, 2.8, 1.35]}
-          color="#ff993f"
-          intensity={2.1}
-          distance={4.1}
-        />
-      )}
       <primitive object={scene.root} />
-      <AdaptiveDpr />
+      {!low && <AdaptiveDpr />}
     </>
   );
 }
@@ -1472,10 +1550,12 @@ function lightweight() {
 
 export default function World({
   progress,
+  readProgress,
   focus,
   fail,
 }: {
   progress: number;
+  readProgress: () => number;
   focus: number;
   fail: () => void;
 }) {
@@ -1485,7 +1565,7 @@ export default function World({
   return (
     <Canvas
       frameloop={progress === 1 ? "demand" : "always"}
-      dpr={[1, low ? 1 : 1.5]}
+      dpr={[1, low ? 1.75 : 1.5]}
       gl={{ antialias: !low, alpha: false }}
       camera={{ fov: 67, near: 0.025, far: 190 }}
       fallback={<span />}
@@ -1501,7 +1581,12 @@ export default function World({
         });
       }}
     >
-      <Ride focus={focus} progress={progress} low={low} />
+      <Ride
+        readProgress={readProgress}
+        focus={focus}
+        progress={progress}
+        low={low}
+      />
     </Canvas>
   );
 }
