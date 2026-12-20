@@ -1016,14 +1016,19 @@ function build(low: boolean) {
     part(iron, 0, 6, 0, 104, 0.033, 0.033);
   }
   const panorama = new T.TextureLoader().load("/ghats.webp");
-  panorama.wrapS = T.MirroredRepeatWrapping;
-  panorama.repeat.set(2, 1);
   panorama.colorSpace = T.SRGBColorSpace;
+  // ghats.webp contains a sun at u=0.68. Fold the horizon
+  // at quarter turns so every viewing direction samples only the left half.
+  const horizon = new T.SphereGeometry(88, 80, 48);
+  const uv = horizon.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) {
+    const u = T.MathUtils.euclideanModulo(2 * uv.getX(i), 1);
+    uv.setX(i, Math.min(u, 1 - u));
+  }
   const view = new T.Mesh(
-    new T.SphereGeometry(88, 80, 48),
+    horizon,
     new T.MeshBasicMaterial({ map: panorama, side: T.BackSide, fog: false }),
   );
-  view.rotation.y = 1;
   view.position.y = -1;
   view.scale.y = 0.5;
   root.add(view);
@@ -1213,6 +1218,8 @@ function build(low: boolean) {
         26,
       );
       sun.material.opacity = dawn;
+      // Frame the solar disc just above the ridge between the window bars.
+      view.position.y = -1 - 12 * dawn;
       moon.position.set(5.8, portrait ? 17 : 18, -13);
       moon.material.opacity = arrival;
       stars.position.setX(x);
@@ -1383,8 +1390,10 @@ function Ride({
       0.045 + 0.955 * daylight,
       0.11 + 0.89 * daylight,
     );
-    scene.view.material.map?.offset.set(
-      -0.25 + ride * 0.5 + drift.current.d * 0.0005,
+    // Rotate the mesh so the crop remains intact even on long or repeated rides.
+    scene.view.rotation.set(
+      0,
+      1 - Math.PI * (-0.25 + ride * 0.5 + drift.current.d * 0.0005),
       0,
     );
     scene.wheels.forEach((w) => w.rotation.set(Math.PI / 2, -travel / 0.49, 0));
