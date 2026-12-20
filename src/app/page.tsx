@@ -94,7 +94,7 @@ function Backdrop({
           <img
             className="poster"
             alt=""
-            src="/station.webp"
+            src="/platform.webp"
             fetchPriority="high"
             onLoad={ready}
             onError={ready}
@@ -178,12 +178,16 @@ export default function Home() {
     date();
     const timer = setInterval(date, 60000);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (
-      !reduced &&
-      (navigator.hardwareConcurrency || 8) > 4 &&
-      document.createElement("canvas").getContext("webgl2")
-    )
-      enable(true);
+    if (!reduced) {
+      // Release the probe before creating the live renderer on mobile.
+      const probe = document.createElement("canvas");
+      probe.width = probe.height = 1;
+      const gl = probe.getContext("webgl2");
+      if (gl) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        enable(true);
+      }
+    }
     const route = () => {
       const index = [...ids, "faq"].indexOf(
         location.hash === "#tracks" ? "problems" : location.hash.slice(1),

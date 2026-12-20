@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-export function peopleRig(parent: T.Group) {
+export function peopleRig(parent: T.Group, radius: number) {
   const room = new T.Group();
   parent.add(room);
   const sphere = new T.SphereGeometry(0.5, 12, 9),
@@ -49,7 +49,8 @@ export function peopleRig(parent: T.Group) {
         list.length,
       );
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-      mesh.frustumCulled = false;
+      // The whole group moves with its parent. Bound all positions on the route.
+      mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 2, 0), radius);
       list.forEach(({ color }, i) => mesh.setColorAt(i, new T.Color(color)));
       room.add(mesh);
       return { list, mesh };

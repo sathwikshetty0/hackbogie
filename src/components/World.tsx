@@ -1281,8 +1281,16 @@ function sample(t: number) {
     return v + diff * x * x * (3 - 2 * x) + x * (1 - x) * ((1 - x) * m - x * n);
   });
 }
-function Ride({ progress, focus }: { progress: number; focus: number }) {
-  const scene = useMemo(() => build(innerWidth < 800), []);
+function Ride({
+  progress,
+  focus,
+  low,
+}: {
+  progress: number;
+  focus: number;
+  low: boolean;
+}) {
+  const scene = useMemo(() => build(low), [low]);
   useEffect(
     () => () => {
       scene.root.traverse((o) => {
@@ -1454,6 +1462,14 @@ function Ride({ progress, focus }: { progress: number; focus: number }) {
     </>
   );
 }
+function lightweight() {
+  return (
+    innerWidth < 800 ||
+    matchMedia("(pointer: coarse)").matches ||
+    navigator.hardwareConcurrency <= 4
+  );
+}
+
 export default function World({
   progress,
   focus,
@@ -1463,17 +1479,29 @@ export default function World({
   focus: number;
   fail: () => void;
 }) {
+  const low = useMemo(() => lightweight(), []);
+  const recovery = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(recovery.current), []);
   return (
     <Canvas
       frameloop={progress === 1 ? "demand" : "always"}
-      dpr={[1, innerWidth < 800 ? 1 : 1.5]}
+      dpr={[1, low ? 1 : 1.5]}
+      gl={{ antialias: !low, alpha: false }}
       camera={{ fov: 67, near: 0.025, far: 190 }}
       fallback={<span />}
-      onCreated={({ gl }) =>
-        gl.domElement.addEventListener("webglcontextlost", fail)
-      }
+      onCreated={({ gl, invalidate }) => {
+        gl.domElement.addEventListener("webglcontextlost", (event) => {
+          event.preventDefault();
+          clearTimeout(recovery.current);
+          recovery.current = window.setTimeout(fail, 5000);
+        });
+        gl.domElement.addEventListener("webglcontextrestored", () => {
+          clearTimeout(recovery.current);
+          invalidate();
+        });
+      }}
     >
-      <Ride focus={focus} progress={progress} />
+      <Ride focus={focus} progress={progress} low={low} />
     </Canvas>
   );
 }

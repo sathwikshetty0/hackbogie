@@ -2,8 +2,10 @@
 import { peopleRig } from "./peopleRig";
 
 export function platformCrowd(platform: Group) {
-  const { shape, pivot, sphere, soft, tube, rig, motions, finish } =
-    peopleRig(platform);
+  const { shape, pivot, sphere, soft, tube, rig, motions, finish } = peopleRig(
+    platform,
+    45,
+  );
   const ink = 0x182134,
     hair = 0x211823,
     rubber = 0x171923;
@@ -127,9 +129,9 @@ export function platformCrowd(platform: Group) {
       });
     }
   }
-  for (const x of [-32, -25, -19, -15, -5, -1, 4, 9, 14, 22, 27, 33]) {
+  for (const x of [-32, -25, -19, -15, -7.6, -5, -1, 4, 9, 14, 22, 27, 33]) {
     traveller(x, 3.48, 1.79);
-    if (x % 2) traveller(x + 1.22, 3.52, 1.15);
+    if (Math.abs(x % 2) === 1) traveller(x + 1.22, 3.52, 1.15);
   }
   return finish();
 }

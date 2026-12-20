@@ -22,7 +22,7 @@ Run `node scripts/ride.mjs` on a WebGL-enabled desktop in demo mode to check aut
 ## Project guide
 
 - src/lib/event.ts contains proposed dates, timings, stops, prizes, prize categories, case summaries, FAQ and sponsorship contact. The fee is informational. The selection cap is also enforced in SQL. Change both together.
-- src/app/page.tsx handles section navigation, Lenis, ScrollTrigger, the route diagram and the Zustand progress subscription. Reduced motion, four or fewer logical processors, unavailable WebGL2, context loss and the Skip 3D control use the station poster and lightweight still frames. Registration has no canvas dependency.
+- src/app/page.tsx handles section navigation, Lenis, ScrollTrigger, the route diagram and the Zustand progress subscription. Phones and devices reporting four or fewer logical processors use a lighter 3D scene. Reduced motion, unavailable WebGL2, context loss lasting over five seconds and the Skip 3D control use the station poster and lightweight still frames. Registration has no canvas dependency.
 - src/components/World.tsx builds the train, tracks, station, lighting, panorama and camera path. Geometry batches use instancing. The landing scene follows a moving locomotive from the viaduct to the platform. The station image covers loading. Reduced motion and WebGL fallback use stills captured from the engine and coach models. The rural panorama is also generated. Neither image verifies a physical location. The coach directory selects sections, zooms the scene and opens the relevant detail panel. It does not depict assigned event coaches.
 - public/logos contains the original RezonX, SSSE and InUnity images extracted from page 1 of the proposal in that order. Fonts are local Fontsource packages. The source PDF stays outside public assets.
 - src/lib/application.ts holds client validation and demo fixtures. Portal handles authentication. Team renders applications and creates the event PDF on demand. The event pass does not confer a railway reservation.
@@ -83,7 +83,7 @@ Run `node scripts/departure.mjs` against the production server using the URL env
 
 ## On-board workshop and case stories
 
-The Problems chapter has an Inside the hackathon shortcut. The central view is at 48.9% of the scroll journey. Four builders and two window passengers occupy each bay. Five sets of instanced characters move between the nine bays behind partitions as the camera travels. The animated people and hardware are in src/components/workshop.ts. Run node scripts/workshop.mjs on the local production build to verify the views, then use screenshots/builders.webp as public/bay.webp when the fallback image needs updating.
+The Problems chapter has an Inside the hackathon shortcut. The central view is at 48.9% of the scroll journey. Four builders and two window passengers occupy each bay. Each of the nine bays keeps its own occupants throughout the ride. The walking and waiting groups in src/components/platformCrowd.ts use the same instancing helper as the cabin. The animated people and hardware are in src/components/workshop.ts. Run node scripts/workshop.mjs on the local production build to verify the views, then use screenshots/builders.webp as public/bay.webp when the fallback image needs updating.
 
 src/lib/definitions.ts supplies the three story beats and six clauses for each published ID. They are edited alongside the scene code. The dramatisations and proposed targets are illustrative, with the original brief available separately. The custom registration form stores its six parts in order in the existing custom field. Older free-text statements appear in the goal field when editing and need the other five fields completed. No new migration is required for these changes.
 
@@ -95,5 +95,5 @@ The voice is synthesised locally with Kokoro af_heart. To rebuild after copy cha
 
 ## Locomotive
 The original electric locomotive in src/components/electricCab.ts draws on the WAP-7 cab layout. The number, branded board and livery are illustrative. They do not identify an assigned train. The visual reference for the cab is https://indiarailinfo.com/loco/CNB-WAP-7-37097/20100. The model uses generated textures, with no reference photography bundled. Run node scripts/engine.mjs with Chrome to check the landing and bridge views. Set RENDER_STILLS=1 to refresh the four exterior fallback assets from the running 3D scene.
-#   h a c k b o g i e  
- 
+
+Run `node scripts/platform.mjs` to review the approach, boarding and reverse scroll. Run `node scripts/mobile-webkit.mjs` with Playwright WebKit installed to check rendering at four logical cores, forward and reverse scrolling, and context recovery when the loss extension is available. This uses an emulated iPhone viewport.
