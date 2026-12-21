@@ -12,6 +12,8 @@ import {
 } from "react";
 import { stories } from "@/lib/definitions";
 import { Play, Pause, ArrowRight, Volume2, VolumeX } from "lucide-react";
+import { field } from "./field";
+import { Box, Maximize2, Minimize2 } from "lucide-react";
 import { model } from "./models";
 import { Vector3, MathUtils } from "three";
 import { Rotate3D, RotateCcw } from "lucide-react";
@@ -22,9 +24,11 @@ function Display({
   focus,
   pins,
   playing,
+  magnify,
 }: {
   scene: Scene;
   playing: boolean;
+  magnify: boolean;
   focus: number;
   pins: RefObject<(HTMLButtonElement | null)[]>;
 }) {
@@ -44,21 +48,22 @@ function Display({
       ? 1
       : 1 - Math.exp(-dt * 6);
     const zoom =
-      Math.min(size.width / 6.55, size.height / 5.65) * (focus < 0 ? 1 : 1.36);
+      Math.min((size.width / size.height) * 0.87, 1.04) *
+      (focus < 0 ? 1 : 1.32) *
+      (magnify ? 1.24 : 1);
+    const angle =
+      (focus < 0 ? 0 : MathUtils.clamp(target.x * 0.24, -0.46, 0.46)) +
+      0.17 * Math.sin(elapsed.current * 0.42);
     camera.zoom = MathUtils.lerp(camera.zoom, zoom, factor);
     camera.updateProjectionMatrix();
     const offset = new Vector3(
       -target.x,
       1 - target.y,
       -target.z,
-    ).multiplyScalar(0.62);
+    ).multiplyScalar(0.78);
     scene.group.rotation.set(
       0,
-      MathUtils.lerp(
-        scene.group.rotation.y,
-        0.29 * Math.sin(elapsed.current * 0.59),
-        factor,
-      ),
+      MathUtils.lerp(scene.group.rotation.y, angle, factor),
       0,
     );
     offset.applyQuaternion(scene.group.quaternion);
@@ -82,9 +87,7 @@ function Display({
         Math.abs(p.x) < 0.96 && Math.abs(p.y) < 0.94 ? "visible" : "hidden";
     });
     if (
-      Math.abs(
-        scene.group.rotation.y - 0.29 * Math.sin(elapsed.current * 0.59),
-      ) > 0.001 ||
+      Math.abs(scene.group.rotation.y - angle) > 0.001 ||
       Math.abs(zoom - camera.zoom) > 0.01 ||
       scene.group.position.distanceTo(offset) > 0.001
     )
@@ -104,6 +107,12 @@ function Display({
         position={[-4, 3, -4]}
         color="#93dcff"
         intensity={1.7}
+      />
+      <pointLight
+        color={scene.outdoor ? "#90fff6" : "#ffc277"}
+        position={[-1, 3, 1]}
+        intensity={3.2}
+        distance={5}
       />
       <primitive object={scene.group} />
       <OrbitControls
@@ -139,10 +148,15 @@ export default function Stage({ id }: { id: string }) {
     [reset, again] = useState(0);
   useEffect(() => () => scene.dispose(), [scene]);
   const story = stories[id];
+  const [photo, showPhoto] = useState(false);
+  const [inspect, explain] = useState(false);
+  const [magnify, zoom] = useState(false);
+  const frames = field[id];
   const [playing, play] = useState(false);
   const [beat, step] = useState(0);
   const lines = [story.opening, story.turn, story.challenge];
   function jump(i: number) {
+    explain(false);
     step(i);
     set(i === 2 ? -1 : i);
   }
@@ -200,59 +214,104 @@ export default function Stage({ id }: { id: string }) {
     pause();
     jump(i);
     if (i === focus) set(-1);
+    else explain(true);
   };
   return (
     <div className="exhibit">
-      <div className="model">
-        <Boundary>
-          <Canvas
-            key={reset}
-            frameloop="demand"
-            shadows
-            orthographic
-            camera={{ position: [4, 5.5, 9], zoom: 48, near: 0.1, far: 60 }}
-            dpr={[1, 2]}
-            fallback={fallback}
-          >
-            <Display
-              playing={playing}
-              scene={scene}
-              focus={focus}
-              pins={pins}
-            />
-          </Canvas>
-        </Boundary>
-        {scene.points.map((_, i) => (
+      <div className="model" data-photo={photo} data-outdoor={scene.outdoor}>
+        <div className="diorama" inert={photo}>
+          <Boundary>
+            <Canvas
+              key={reset}
+              frameloop="demand"
+              shadows
+              camera={{
+                position: [3.5, 5.6, 9.5],
+                fov: 31,
+                near: 0.1,
+                far: 60,
+              }}
+              dpr={[1, 2]}
+              fallback={fallback}
+            >
+              <Display
+                magnify={magnify}
+                playing={playing && !photo}
+                scene={scene}
+                focus={focus}
+                pins={pins}
+              />
+            </Canvas>
+          </Boundary>
+          {scene.points.map((_, i) => (
+            <button
+              key={i}
+              ref={(el) => {
+                pins.current[i] = el;
+              }}
+              className="scenePin"
+              aria-label={"Explore point " + (i + 1)}
+              aria-pressed={focus === i}
+              onClick={() => choose(i)}
+            >
+              {i + 1}
+            </button>
+          ))}
           <button
-            key={i}
-            ref={(el) => {
-              pins.current[i] = el;
+            className="recenter"
+            aria-label="Reset view"
+            onClick={() => {
+              pause();
+              fallbackMode(false);
+              step(0);
+              set(-1);
+              zoom(false);
+              again((n) => n + 1);
             }}
-            className="scenePin"
-            aria-label={"Explore point " + (i + 1)}
-            aria-pressed={focus === i}
-            onClick={() => choose(i)}
           >
-            {i + 1}
+            <RotateCcw size={19} />
+          </button>
+          <span>
+            <Rotate3D size={19} /> Drag to rotate
+          </span>
+          <button
+            className="closeLook"
+            aria-label={magnify ? "Zoom out" : "Zoom in"}
+            aria-pressed={magnify}
+            onClick={() => zoom(!magnify)}
+          >
+            {magnify ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          </button>
+        </div>
+        {photo && (
+          <figure className="casePhoto" key={beat}>
+            <img alt={frames[beat]} src={`/field/${id}-${beat + 1}.webp`} />
+            <figcaption>{frames[beat]}</figcaption>
+          </figure>
+        )}
+      </div>
+      <div className="fieldStrip" role="group" aria-label="Explore the problem">
+        <button aria-pressed={!photo} onClick={() => showPhoto(false)}>
+          <Box size={19} />
+          3D
+        </button>
+        {frames.map((caption, i) => (
+          <button
+            key={caption}
+            aria-label={`View illustration ${i + 1}. ${caption}`}
+            aria-pressed={photo && beat === i}
+            onClick={() => {
+              pause();
+              jump(i);
+              showPhoto(true);
+            }}
+          >
+            <img src={`/field/${id}-${i + 1}.webp`} alt="" />
+            <b>0{i + 1}</b>
           </button>
         ))}
-        <button
-          className="recenter"
-          aria-label="Reset view"
-          onClick={() => {
-            pause();
-            fallbackMode(false);
-            step(0);
-            set(-1);
-            again((n) => n + 1);
-          }}
-        >
-          <RotateCcw size={19} />
-        </button>
-        <span>
-          <Rotate3D size={19} /> Drag to rotate
-        </span>
       </div>
+      <div className="generatedLabel">AI-generated illustrations</div>
       <div className="storyDeck">
         <audio
           ref={player}
@@ -315,8 +374,14 @@ export default function Stage({ id }: { id: string }) {
           </small>
         )}
         <div key={beat} className="dialogue" aria-live="polite">
-          <small>{["The moment", "The twist", "Your move"][beat]}</small>
-          <p>{lines[beat]}</p>
+          <small>
+            {inspect && focus >= 0
+              ? "Look closer"
+              : ["The moment", "The twist", "Your move"][beat]}
+          </small>
+          <p>
+            {inspect && focus >= 0 ? scene.points[focus].text : lines[beat]}
+          </p>
         </div>
       </div>
     </div>

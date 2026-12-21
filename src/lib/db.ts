@@ -35,3 +35,24 @@ export function useContent() {
   }, []);
   return data;
 }
+
+// Send only an ID. The server verifies the session and reads the saved application.
+export async function syncRegistrations(id?: string): Promise<number> {
+  const session = (await db?.auth.getSession())?.data.session;
+  if (!session) throw Error("Sign in to sync registrations.");
+  const response = await fetch(
+    "/api/registrations/sync" + (id ? "?id=" + encodeURIComponent(id) : ""),
+    {
+      method: "POST",
+      headers: { Authorization: "Bearer " + session.access_token },
+      keepalive: true,
+    },
+  );
+  if (!response.ok)
+    throw Error(
+      response.status === 503
+        ? "The Google Sheet connection is not configured."
+        : "Sync failed. Retry from the control room.",
+    );
+  return (await response.json()).count;
+}

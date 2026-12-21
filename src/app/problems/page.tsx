@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -93,12 +94,13 @@ export default function Problems() {
                     </div>
                   </>
                 )}
-                <a
+                <Link
+                  prefetch={true}
                   className="btn"
                   href={"/register?case=" + encodeURIComponent(c.id)}
                 >
                   Apply with {c.id} <ArrowRight size={19} />
-                </a>
+                </Link>
                 <details>
                   <summary>Read the original case</summary>
                   <p>{c.scenario}</p>

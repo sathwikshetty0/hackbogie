@@ -1,6 +1,15 @@
 "use client";
+import Link, { useLinkStatus } from "next/link";
 import { TrainFront, Ticket, Menu, X, Volume2, VolumeX } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
+function BookingLabel({ booking }: { booking?: boolean }) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      <Ticket /> {pending ? "Opening…" : booking ? "Dashboard" : "Apply"}
+    </>
+  );
+}
 export default function Header({
   navigate,
   booking,
@@ -75,9 +84,14 @@ export default function Header({
       >
         {sound ? <Volume2 /> : <VolumeX />}
       </button>
-      <a className="btn" href={booking ? "/dashboard" : "/register"}>
-        <Ticket /> {booking ? "Dashboard" : "Apply"}
-      </a>
+      <Link
+        prefetch={true}
+        onNavigate={() => window.dispatchEvent(new Event("booking-start"))}
+        className="btn"
+        href={booking ? "/dashboard" : "/register"}
+      >
+        <BookingLabel booking={booking} />
+      </Link>
       <button
         className="mobile"
         aria-label="Menu"

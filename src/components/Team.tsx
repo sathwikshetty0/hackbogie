@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { localDeck } from "@/lib/presentation";
 import { Entry, label } from "@/lib/application";
 import { event } from "@/lib/event";
@@ -156,9 +157,9 @@ export default function Team({
           ))}
       </details>
       {!admin && r.status === "Waitlisted" && (
-        <a href="/register" className="link">
+        <Link prefetch={true} href="/register" className="link">
           Edit submission
-        </a>
+        </Link>
       )}
       {r.status === "Confirmed" && (
         <button onClick={() => pass(r).catch((e) => msg(e.message))}>

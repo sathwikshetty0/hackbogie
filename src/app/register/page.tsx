@@ -30,7 +30,7 @@ import {
   statuses,
 } from "@/lib/application";
 import { localDeck, presentation } from "@/lib/presentation";
-import { db, useContent } from "@/lib/db";
+import { db, syncRegistrations, useContent } from "@/lib/db";
 import { tracks, event, cases } from "@/lib/event";
 import { labels, clauses, compose, splitStatement } from "@/lib/definitions";
 const hints = [
@@ -54,6 +54,7 @@ function Reservation({ owner, entry }: { owner: string; entry?: Entry }) {
   const [step, go] = useState(0),
     [file, pick] = useState<File>(),
     [error, msg] = useState(""),
+    [pendingSync, pending] = useState(false),
     [done, finish] = useState(""),
     [busy, wait] = useState(false);
   const {
@@ -150,6 +151,7 @@ function Reservation({ owner, entry }: { owner: string; entry?: Entry }) {
         .single();
       if (error) throw error;
       finish(data.id);
+      void syncRegistrations(data.id).catch(() => pending(true));
     } else {
       if (
         entry &&
@@ -212,6 +214,12 @@ function Reservation({ owner, entry }: { owner: string; entry?: Entry }) {
             ? "Your team is on the waiting list. Check your dashboard for organiser confirmation and your event pass. No payment has been taken. A separate railway ticket is required."
             : "Your team can view its status in the dashboard."}
         </p>
+        {pendingSync && (
+          <p role="status">
+            Your application is saved. Organiser sheet sync is pending. You do
+            not need to resubmit.
+          </p>
+        )}
         <a href="/dashboard" className="forward">
           Team dashboard <ArrowRight size={18} />
         </a>

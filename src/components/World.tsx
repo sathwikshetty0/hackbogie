@@ -1,7 +1,7 @@
 import { platformCrowd } from "./platformCrowd";
 import { electricCab } from "./electricCab";
 import { workshop } from "./workshop";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { AdaptiveDpr } from "@react-three/drei";
 import { useMemo, useEffect, useRef } from "react";
 import * as T from "three";
@@ -1305,6 +1305,20 @@ function Ride({
   low: boolean;
 }) {
   const scene = useMemo(() => build(low), [low]);
+  const setFrameloop = useThree((state) => state.setFrameloop);
+  useEffect(() => {
+    let timer: number | undefined;
+    function depart() {
+      setFrameloop("never");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setFrameloop("always"), 3000);
+    }
+    window.addEventListener("booking-start", depart);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("booking-start", depart);
+    };
+  }, [setFrameloop]);
   useEffect(
     () => () => {
       scene.root.traverse((o) => {

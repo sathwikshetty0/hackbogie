@@ -97,3 +97,18 @@ The voice is synthesised locally with Kokoro af_heart. To rebuild after copy cha
 The original electric locomotive in src/components/electricCab.ts draws on the WAP-7 cab layout. The number, branded board and livery are illustrative. They do not identify an assigned train. The visual reference for the cab is https://indiarailinfo.com/loco/CNB-WAP-7-37097/20100. The model uses generated textures, with no reference photography bundled. Run node scripts/engine.mjs with Chrome to check the landing and bridge views. Set RENDER_STILLS=1 to refresh the four exterior fallback assets from the running 3D scene.
 
 Run `node scripts/platform.mjs` to review the approach, boarding and reverse scroll. Run `node scripts/mobile-webkit.mjs` with Playwright WebKit installed to check rendering at four logical cores, forward and reverse scrolling, and context recovery when the loss extension is available. This uses an emulated iPhone viewport. Set the ANDROID environment variable to 1 for the Pixel 5 viewport in Chrome. Both runs check canvas density and horizontal overflow across the route. Verify real frame pacing and thermal performance on a phone.
+
+## Registration sheet
+
+The registration tab is a private organiser copy of hosted applications. Supabase still handles sign-in, uploads, the waiting list and confirmations. Demo records never leave the browser.
+
+1. Configure the hosted Supabase project as described above. Enable the Google Sheets API in a Google Cloud project and use a dedicated service account.
+2. Share just the registration workbook with the service account as Editor. Keep general access restricted. The workbook ID is in .env.example.
+3. Set GOOGLE_SHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_PRIVATE_KEY as server environment variables. Store the PEM in deployment secrets. Literal backslash-n line breaks are supported. Redeploy after configuring the site.
+4. In the organiser control room, use **Sync all to Google Sheets** to backfill existing teams, retry interrupted writes or reconcile status changes. Check the reported count against the Applications list.
+
+Keep the Registrations tab and the A–S columns in their original order. Each application uses its numeric ID plus one as its row. Use filter views instead of reordering, inserting or deleting rows. The initial grid accommodates IDs through 20000. Extend the grid at the bottom before reaching that number. Empty rows can occur when the database skips a sequence number.
+
+The POST endpoint accepts a Supabase bearer token and an optional application ID. It reads only rows allowed by database policies. Only organisers can run a full sync. The Google Sheets API receives raw text. No QR tokens, signed download URLs, or file contents are exported. Open decks in the organiser dashboard. A failed sheet update does not cancel a saved application.
+
+Run `node scripts/sheet-row.mjs` for row mapping. With the production server running, `node scripts/gallery.mjs` checks 48 illustrations, scene controls and Apply navigation. `node scripts/apply-timing.mjs` measures the time from clicking Apply to the team field appearing. The images under public/field are AI-generated illustrations of the briefs, not photographs of reported incidents.

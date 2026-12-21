@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import "./problems/cases.css";
 import Departure from "@/components/Departure";
 import RideControls from "@/components/RideControls";
@@ -391,10 +392,17 @@ export default function Home() {
                 )}
                 {i === 5 ? (
                   <div className="actions">
-                    <a href="/register" className="btn">
+                    <Link
+                      prefetch={true}
+                      onNavigate={() =>
+                        window.dispatchEvent(new Event("booking-start"))
+                      }
+                      href="/register"
+                      className="btn"
+                    >
                       <Ticket />
                       Apply for Your Seat
-                    </a>
+                    </Link>
                     <button className="about" onClick={() => show(5)}>
                       Team info <Plus />
                     </button>
@@ -609,10 +617,17 @@ export default function Home() {
                           Teams of 3–4
                         </p>
                         <div className="actions">
-                          <a href="/register" className="btn">
+                          <Link
+                            prefetch={true}
+                            onNavigate={() =>
+                              window.dispatchEvent(new Event("booking-start"))
+                            }
+                            href="/register"
+                            className="btn"
+                          >
                             <Ticket />
                             Apply for Your Seat
-                          </a>
+                          </Link>
                           <a href="/dashboard" className="outline">
                             Team dashboard
                           </a>

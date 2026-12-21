@@ -23,21 +23,24 @@ export default function Portal({
         set("demo");
         return;
       }
-      const { data } = await db.auth.getUser();
-      if (!data.user) {
+      // Row-level security checks the JWT when reading applications.
+      const {
+        data: { session },
+      } = await db.auth.getSession();
+      if (!session) {
         list([]);
         set("");
         return;
       }
       if (admin && !(await db.rpc("is_admin")).data)
         throw Error("An organiser account is required.");
-      const { data: items, error } = await db
-        .from("applications")
-        .select("*")
-        .order("id");
+      const query = db.from("applications").select("*");
+      const { data: items, error } = await (booking
+        ? query.eq("owner", session.user.id).limit(1)
+        : query.order("id"));
       if (error) throw error;
       list(items);
-      set(data.user.id);
+      set(session.user.id);
     }
     init()
       .catch((e) => msg(e.message))

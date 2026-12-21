@@ -91,7 +91,19 @@ export function model(id: string) {
     drum(x, y + 0.46, z, 0.17, 0.45, palette[i % 5], 0.21);
     ball(x, y + 0.82, z, 0.18, skin);
     ball(x, y + 0.918, z - 0.025, 0.17, ink).scale.y = 0.66;
+    if (i % 3 === 1) {
+      ball(x, y + 0.982, z, 0.175, blue).scale.y = 0.46;
+      box(x, y + 0.967, z + 0.146, 0.29, 0.028, 0.164, blue);
+    } else if (i % 3 === 2) {
+      ball(x, y + 0.93, z - 0.169, 0.104, ink);
+    }
+    box(x, y + 0.766, z + 0.17, 0.064, 0.012, 0.01, 0x71332c);
+    box(x, y + 0.47, z - 0.2, 0.29, 0.32, 0.15, ink, 0.046);
     for (const k of [-1, 1]) {
+      box(x + k * 0.103, y + 0.58, z + 0.147, 0.033, 0.19, 0.038, ink);
+      box(x + k * 0.09, y + 0.045, z + 0.035, 0.14, 0.08, 0.228, ink);
+      ball(x + k * 0.171, y + 0.814, z, 0.036, skin);
+      drum(x + k * 0.203, y + 0.573, z, 0.062, 0.154, palette[i % 5]);
       drum(x + k * 0.09, y + 0.135, z, 0.066, 0.27, ink);
       drum(x + k * 0.205, y + 0.48, z, 0.05, 0.29, skin);
       ball(x + k * 0.061, y + 0.84, z + 0.165, 0.019, ink);
@@ -130,6 +142,34 @@ export function model(id: string) {
     drum(x, y + 0.2, z, 0.164, 0.1, red);
   }
   function cabin() {
+    // Sleeper fittings, with a passing horizon behind each barred window.
+    box(0, 2.34, -1.48, 4.94, 0.07, 0.16, cream);
+    box(0, 2.35, -1.36, 1.9, 0.085, 0.12, 0xffdc86);
+    for (const side of [-1, 1]) {
+      box(2.41 * side, 1.2, -1.4, 0.07, 2.35, 0.08, ink);
+      repeat(4, (i) =>
+        box(side * 2.29, 0.37 + i * 0.43, -0.14, 0.3, 0.055, 0.08, ink),
+      );
+      for (const x of [2.13, 2.45])
+        drum(side * x, 1.12, -0.14, 0.032, 2.26, cream);
+      box(side * 1.38, 0.59, -0.11, 1.61, 0.026, 0.043, ice);
+      box(side * 1.38, 1.15, -1.32, 1.36, 0.12, 0.04, leaf);
+      repeat(3, (i) => {
+        const patch = box(
+          side * 1.38,
+          1.34 + i * 0.09,
+          -1.34,
+          0.24,
+          0.07,
+          0.025,
+          0x4f9c92,
+        );
+        motion.push((t) => {
+          patch.position.x =
+            side * 1.38 + ((i * 0.42 + t * 0.36) % 1.06) - 0.53;
+        });
+      });
+    }
     box(0, 1.25, -1.6, 5, 2.5, 0.15, 0xb8dbdc);
     box(0, 2.5, -1.6, 5.08, 0.14, 0.23, blue);
     for (const x of [-1.38, 1.38]) {
@@ -154,6 +194,21 @@ export function model(id: string) {
     box(x, 0.73, z, 2.46, 0.105, 0.95, gold);
     repeat(5, (i) => box(x - 0.94 + 0.464 * i, 1.05, z, 0.31, 0.31, 0.96, ink));
     box(x + 1.22, 1, z, 0.04, 0.4, 0.76, ice);
+    for (const k of [-1, 1]) {
+      box(x, 1.46, z + k * 0.26, 1.87, 0.035, 0.05, ink);
+      ball(x + 1.24, 0.68, z + k * 0.32, 0.062, 0xffde92);
+      repeat(5, (i) =>
+        box(
+          x - 0.94 + i * 0.464,
+          1.06,
+          z + k * 0.49,
+          0.235,
+          0.19,
+          0.018,
+          0xffd682,
+        ),
+      );
+    }
   }
   function kiosk(x: number, z: number) {
     box(x, 0.47, z, 1.83, 0.94, 1, brown);
@@ -198,6 +253,18 @@ export function model(id: string) {
     tree(1.72, -1.1, 2.55, 0.57);
     tree(-1.7, -0.83, 2.22, 0.52);
     drum(0, 0.025, 0.43, 1.41, 0.08, blue).scale.z = 0.77;
+    repeat(18, (i) => {
+      const drop = ball(0, 0, 0, 0.032 + (i % 3) * 0.009, 0xd7faff);
+      motion.push((t, b) => {
+        const phase = (t * 0.92 + i * 0.381) % 1;
+        drop.visible = !(id === "G2" && b === 1 && i > 2);
+        drop.position.set(
+          Math.sin(i * 18) * w * 0.5,
+          0.13 + Math.sin(phase * Math.PI) * 0.32,
+          phase * 0.66,
+        );
+      });
+    });
     repeat(6, (i) => {
       const stream = box(
         ((i - 2.5) * w) / 6,
@@ -254,6 +321,11 @@ export function model(id: string) {
     repeat(10, (i) =>
       box(-2.26 + 0.5 * i, 0.012, 1.68, 0.31, 0.022, 0.09, gold),
     );
+  // Brass trim and rivets around the cutaway base.
+  box(0, -0.195, 0, 5.14, 0.036, 3.85, gold, 0.012);
+  for (const k of [-1, 1])
+    for (const x of [-2.27, 2.27])
+      drum(x, 0.018, k * 1.57, 0.056, 0.035, cream);
   let start = 0;
   switch (id) {
     case "R1":
@@ -755,6 +827,7 @@ export function model(id: string) {
   }
   return {
     group,
+    outdoor,
     points,
     animate(t: number, beat: number) {
       motion.forEach((f) => f(t, beat));

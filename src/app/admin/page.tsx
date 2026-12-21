@@ -1,7 +1,7 @@
 "use client";
 import Portal from "@/components/Portal";
 import Team from "@/components/Team";
-import { db, useContent } from "@/lib/db";
+import { db, syncRegistrations, useContent } from "@/lib/db";
 import { Entry, statuses, label, samples } from "@/lib/application";
 import { initial, event } from "@/lib/event";
 import { useState } from "react";
@@ -90,6 +90,10 @@ function Manage({ initialRows }: { initialRows: Entry[] }) {
         .single();
       if (error) throw error;
     }
+    if (db)
+      void syncRegistrations(r.id).catch(() =>
+        say("Application updated. Retry Google Sheets sync."),
+      );
     const next = (db ? rows : samples()).map((x) =>
       x.id === r.id ? { ...x, ...patch } : x,
     );
@@ -138,6 +142,21 @@ function Manage({ initialRows }: { initialRows: Entry[] }) {
         </p>
       ))}
       <button onClick={() => csv(rows)}>Export CSV</button>
+      {db && (
+        <button
+          onClick={async () => {
+            say("Syncing applications…");
+            try {
+              const count = await syncRegistrations();
+              say(`Synced ${count} applications to Google Sheets.`);
+            } catch (e) {
+              say(e instanceof Error ? e.message : "Sync failed.");
+            }
+          }}
+        >
+          Sync all to Google Sheets
+        </button>
+      )}
       <label>
         Verify attendance · photograph or upload a QR code
         <input
